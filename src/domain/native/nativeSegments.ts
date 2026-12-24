@@ -21,7 +21,7 @@ export interface SegmentSummary extends Readonly<z.infer<typeof baseSegment>> {
 
 const availableMemoryPermissions = z.object({
   available: z.literal(true),
-  source: z.literal("ghidra-memory-block"),
+  source: z.enum(["ghidra-memory-block", "zword-image-segment"]),
 });
 
 const nativeMemoryRegionSchema = baseSegment.extend({
@@ -29,7 +29,11 @@ const nativeMemoryRegionSchema = baseSegment.extend({
     z.object({ available: z.literal(false), reason: z.string() }),
     availableMemoryPermissions,
   ]),
-  provenance: z.enum(["hopper-public-python-api", "ghidra-memory-block"]),
+  provenance: z.enum([
+    "hopper-public-python-api",
+    "ghidra-memory-block",
+    "zword-image-segment",
+  ]),
   address_space: z.string().optional(),
   image_base: z.string().optional(),
   initialized: z.boolean().optional(),

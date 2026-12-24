@@ -654,6 +654,7 @@ export const documentationSections = [
       guideAtRoute("GameCube DOL analysis through Ghidra", "/ghidra-dol"),
       guideAtRoute("PowerPC ELF analysis through Ghidra", "/ghidra-ppc"),
       guideAtRoute("Kuna provider", "/kuna-provider"),
+      guideAtRoute("Zword provider", "/zword-provider", "providers/"),
       guideAtRoute(
         "Reverse-engineering tool integrations",
         "/reverse-engineering-tools",

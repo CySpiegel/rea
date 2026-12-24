@@ -31,3 +31,30 @@ export const isNativeInventoryOperation = (
   operation: string,
 ): operation is NativeInventoryOperation =>
   NATIVE_INVENTORY_OPERATIONS.some((supported) => supported === operation);
+
+export const NATIVE_FUNCTION_READ_OPERATIONS = [
+  "procedure_address",
+  "procedure_info",
+  "procedure_assembly",
+  "read_function_instructions",
+  "procedure_pseudo_code",
+  "procedure_callers",
+  "procedure_callees",
+  "procedure_references",
+  "analyze_function",
+] as const;
+
+export const NATIVE_STATIC_READ_OPERATIONS = [
+  "list_documents",
+  ...NATIVE_INVENTORY_OPERATIONS,
+  "list_segments",
+  "address_name",
+  "resolve_containing_procedure",
+  "xrefs",
+  ...NATIVE_FUNCTION_READ_OPERATIONS,
+  "inspect_native_instruction",
+  "resolve_native_call_targets",
+  "search_bytes",
+  "read_bytes",
+  "address_to_file_offset",
+] as const;

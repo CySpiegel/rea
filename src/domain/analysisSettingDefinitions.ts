@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { DEFAULT_NATIVE_COMMAND_TIMEOUT_MS } from "./native/nativeDeadlines.js";
+import { NATIVE_COMMAND_OUTPUT_BUDGET_BYTES } from "./native/nativeCommandOutput.js";
+import { NATIVE_STATIC_READ_OPERATIONS } from "./native/nativeOperations.js";
 import type {
   AnalysisControlLimit,
   AnalysisParameterLimit,
@@ -48,7 +51,7 @@ import {
   MINIMUM_DEBUGGER_COMMAND_DEADLINE_MS,
   DEFAULT_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
   MINIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
-  MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
+  MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES,
   DEFAULT_HOPPER_CALLER_SCAN_BUDGET_MS,
   MINIMUM_HOPPER_CALLER_SCAN_BUDGET_MS,
   DEFAULT_JEB_MCP_TIMEOUT_MS,
@@ -200,6 +203,13 @@ const hopperAndGhidraBridgeOperations = [
   "inspect_native_data_type",
   "inspect_native_instruction",
   "resolve_native_call_targets",
+] as const;
+
+const zwordOperations = [
+  "open_binary",
+  "binary_overview",
+  "get_call_graph",
+  ...NATIVE_STATIC_READ_OPERATIONS,
 ] as const;
 
 export const ANALYSIS_SETTINGS = {
@@ -396,7 +406,7 @@ export const ANALYSIS_SETTINGS = {
     defaultValue: DEFAULT_REGEX_MATCHING_DEADLINE_MS,
     maximum: MAX_NODE_TIMER_DELAY_MS,
     provider: "regex",
-    relatedProviders: ["ida", "hopper", "kuna"],
+    relatedProviders: ["ida", "hopper", "kuna", "zword"],
     operations: ["search_strings", "search_procedures"],
   },
   "regex.worker_heap_request_mib": {
@@ -408,7 +418,7 @@ export const ANALYSIS_SETTINGS = {
     unit: "MiB",
     appliesAt: "next_worker",
     provider: "regex",
-    relatedProviders: ["ida", "hopper", "kuna"],
+    relatedProviders: ["ida", "hopper", "kuna", "zword"],
     operations: ["search_strings", "search_procedures"],
   },
   "capture.decoder_old_generation_mib": {
@@ -585,7 +595,7 @@ export const ANALYSIS_SETTINGS = {
     environment: "REA_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES",
     defaultValue: DEFAULT_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
     minimum: MINIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
-    maximum: MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
+    maximum: MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES,
     unit: "bytes",
     appliesAt: "next_operation",
     provider: "gdb",
@@ -617,6 +627,23 @@ export const ANALYSIS_SETTINGS = {
       "list_jeb_units",
       "decompile_jeb_item",
     ],
+  },
+  "zword.operation_timeout_ms": {
+    updateMode: "runtime",
+    ...timer,
+    provider: "zword",
+    defaultValue: DEFAULT_NATIVE_COMMAND_TIMEOUT_MS,
+    operations: zwordOperations,
+  },
+  "zword.max_output_bytes": {
+    updateMode: "runtime",
+    provider: "zword",
+    defaultValue: NATIVE_COMMAND_OUTPUT_BUDGET_BYTES,
+    minimum: 1,
+    maximum: MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES,
+    unit: "bytes",
+    appliesAt: "next_operation",
+    operations: zwordOperations,
   },
   "kuna.project_timeout_ms": {
     updateMode: "runtime",

@@ -6,18 +6,18 @@ New to REA? The [step-by-step guide on rea.tools](https://rea.tools/get-started/
 walks through setup for your computer and agent. Check [host compatibility](../reference/supported-targets.md#host-compatibility)
 for Node.js versions on older Macs, Windows on ARM, WSL2 and provider requirements.
 
-| Task                                  | Section                                                                                                             |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Connect an agent                      | [Start setup](#start-setup), then [review changes](#review-setup-changes)                                           |
-| Run REA without registering MCP       | [One-off CLI use](#one-off-cli-use)                                                                                 |
-| Install with Nix                      | [Nix profile](#nixos) or [NixOS configuration](#declarative-nixos-installation)                                     |
-| Install a Claude Code/Codex plugin    | [Agent plugins and marketplaces](#agent-plugins-and-marketplaces)                                                   |
-| Install the Cursor Marketplace plugin | [Cursor Marketplace](#cursor-marketplace)                                                                           |
-| Run unreleased code                   | [Run REA from a checkout](#run-rea-from-a-checkout)                                                                 |
-| Diagnose one task                     | [Scoped readiness checks](#check-readiness-for-your-task)                                                           |
-| Configure an analysis engine          | [Hopper](#hopper), [Ghidra](#ghidra), the [IDA guide](../providers/ida-provider.md), or [Kuna](../kuna-provider.md) |
-| Update or remove REA                  | [Maintenance](#diagnose-update-and-remove)                                                                          |
-| Resolve a client-specific problem     | [Client configuration](client-configuration.md)                                                                     |
+| Task                                  | Section                                                                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connect an agent                      | [Start setup](#start-setup), then [review changes](#review-setup-changes)                                                                                                 |
+| Run REA without registering MCP       | [One-off CLI use](#one-off-cli-use)                                                                                                                                       |
+| Install with Nix                      | [Nix profile](#nixos) or [NixOS configuration](#declarative-nixos-installation)                                                                                           |
+| Install a Claude Code/Codex plugin    | [Agent plugins and marketplaces](#agent-plugins-and-marketplaces)                                                                                                         |
+| Install the Cursor Marketplace plugin | [Cursor Marketplace](#cursor-marketplace)                                                                                                                                 |
+| Run unreleased code                   | [Run REA from a checkout](#run-rea-from-a-checkout)                                                                                                                       |
+| Diagnose one task                     | [Scoped readiness checks](#check-readiness-for-your-task)                                                                                                                 |
+| Configure an analysis engine          | [Hopper](#hopper), [Ghidra](#ghidra), the [IDA guide](../providers/ida-provider.md), [Kuna](../kuna-provider.md), or [Zword in this fork](../providers/zword-provider.md) |
+| Update or remove REA                  | [Maintenance](#diagnose-update-and-remove)                                                                                                                                |
+| Resolve a client-specific problem     | [Client configuration](client-configuration.md)                                                                                                                           |
 
 ## One-off CLI use
 
@@ -633,13 +633,13 @@ a particular caller-supplied input will be valid. See
 
 Select the part you want to check:
 
-| Task                                | Readiness check                                                            |
-| ----------------------------------- | -------------------------------------------------------------------------- |
-| Static JavaScript/Electron analysis | Run `rea analyze-javascript-application PATH --json` directly.             |
-| One analysis engine                 | `rea doctor --provider ghidra --json` (or `hopper`, `ida`, `jadx`, `kuna`) |
-| One agent registration              | `rea doctor --client codex --json` (see [client IDs](#supported-agents))   |
-| Installed workflow instructions     | `rea doctor --skill --json`                                                |
-| Desktop app environment builds      | `rea doctor --provider desktop_build --client claude_code --json`          |
+| Task                                | Readiness check                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| Static JavaScript/Electron analysis | Run `rea analyze-javascript-application PATH --json` directly.                      |
+| One analysis engine                 | `rea doctor --provider ghidra --json` (or `hopper`, `ida`, `jadx`, `kuna`, `zword`) |
+| One agent registration              | `rea doctor --client codex --json` (see [client IDs](#supported-agents))            |
+| Installed workflow instructions     | `rea doctor --skill --json`                                                         |
+| Desktop app environment builds      | `rea doctor --provider desktop_build --client claude_code --json`                   |
 
 A scoped report has `scope.mode: "explicit"`. Its `scope_checks` determine
 `healthy` and the exit status. Other checks appear in `informational_checks`;
@@ -678,10 +678,10 @@ one `--target=<path>` argument. `command` is the same invocation quoted for
 PowerShell on Windows and for POSIX shells elsewhere. `configured_scope` is
 omitted when no client or provider is set up.
 
-With one selected client, the Hopper, ilspycmd, Ghidra, IDA, JADX and Kuna
+With one selected client, the Hopper, ilspycmd, Ghidra, IDA, JADX, Kuna and Zword
 checks use its recorded environment over the terminal it inherits. If Doctor cannot read the registration or resolve
 a setting a provider needs, the affected check reports `unknown`. For Ghidra,
-IDA, JADX and Kuna, the provider's available value is also `null`; its configured
+IDA, JADX, Kuna and Zword, the provider's available value is also `null`; its configured
 value is `null` when the configuration setting itself is unknown. A missing
 registration still uses terminal settings for setup. Doctor validates
 `REA_HOPPER_STARTUP_TIMEOUT_MS` independently of launcher discovery and reports

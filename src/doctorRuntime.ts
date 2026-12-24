@@ -24,6 +24,10 @@ import {
   inspectIdaRegistration,
 } from "./ida/IdaDoctor.js";
 import {
+  ZWORD_SETTINGS,
+  inspectZwordProvider,
+} from "./zword/ZwordInstallation.js";
+import {
   KUNA_DOCTOR_SETTINGS,
   inspectKunaProvider,
   kunaSettingAffectsProbe,
@@ -237,6 +241,7 @@ const PROVIDER_SETTINGS: Readonly<Record<string, readonly string[]>> = {
   ida: IDA_DOCTOR_SETTINGS,
   jadx: JADX_DOCTOR_SETTINGS,
   kuna: KUNA_DOCTOR_SETTINGS,
+  zword: ZWORD_SETTINGS,
 };
 
 export const settingAffectsProbe = (
@@ -295,6 +300,7 @@ const PROVIDER_CONFIGURATION_KEYS: Readonly<Record<string, string>> = {
   ida: "REA_IDA_MCP_CONFIG",
   jadx: "REA_JADX_MCP_JAR",
   kuna: "REA_KUNA_COMMAND",
+  zword: "REA_ZWORD_COMMAND",
 };
 
 const providerConfigurationPresent = (
@@ -303,7 +309,10 @@ const providerConfigurationPresent = (
 ): boolean => {
   const key = PROVIDER_CONFIGURATION_KEYS[id];
   const value = key === undefined ? undefined : environment[key];
-  return value !== undefined && (id !== "kuna" || value.length > 0);
+  return (
+    value !== undefined &&
+    ((id !== "kuna" && id !== "zword") || value.length > 0)
+  );
 };
 
 const unresolvedProvider = (
@@ -626,6 +635,12 @@ export const createSystemDoctorHost = (
         inspectionEnvironment,
         platform,
       );
+      const zwordUnresolved = unresolvedProvider(
+        "zword",
+        unresolved,
+        inspectionEnvironment,
+        platform,
+      );
       const kunaUnresolved = unresolvedProvider(
         "kuna",
         unresolved,
@@ -678,6 +693,19 @@ export const createSystemDoctorHost = (
                 resourceScope: probeScope,
                 signal: inspectionSignal,
               }),
+            ),
+        zwordUnresolved !== undefined
+          ? Promise.resolve(zwordUnresolved)
+          : withProbeResourceScope(
+              resourceScope,
+              "zword-doctor",
+              (probeScope) =>
+                inspectZwordProvider(
+                  inspectionEnvironment,
+                  platform,
+                  probeScope,
+                  inspectionSignal,
+                ),
             ),
       ]);
       return inspections.map((inspection) =>

@@ -70,6 +70,13 @@ const inProcess = (
 const typedFailures = (path: string) =>
   covered(test(path, "returns typed resource and cancellation failures"));
 
+const ZWORD = "tests/boundary/mcp/zwordProviderMcp.test.ts";
+const zwordClose = covered(
+  test(
+    ZWORD,
+    "cancels an owned command and retries private store cleanup on close",
+  ),
+);
 const VINEFLOWER = "tests/boundary/jvm/VineflowerProvider.boundary.test.ts";
 
 const HISTORICAL_DECODER =
@@ -776,6 +783,27 @@ export const PROVIDER_LIFECYCLE_COVERAGE: Readonly<
           "retains the typed timeout when disposal fails and retries owned cleanup before reconnecting",
         ),
       ),
+    },
+  },
+  zword: {
+    ownership: "process",
+    stages: {
+      launch: covered(
+        test(
+          ZWORD,
+          "rejects stale releases, changed imports and malformed pages without publishing false results",
+        ),
+      ),
+      handshake: ONE_SHOT,
+      operation: covered(
+        test(
+          ZWORD,
+          "binds Zword in CLI and MCP with matching target, provenance and paged results",
+        ),
+      ),
+      cancel: zwordClose,
+      cleanup: zwordClose,
+      retry: zwordClose,
     },
   },
   kuna: {

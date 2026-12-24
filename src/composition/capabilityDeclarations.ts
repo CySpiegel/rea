@@ -103,6 +103,7 @@ import { V8_INSPECTOR_PROVIDER_IDENTITY } from "../inspector/providerIdentity.js
 import { WAKARU_PROVIDER_IDENTITY } from "../javascript/recovery/WakaruProviderIdentity.js";
 import { VINEFLOWER_PROVIDER_IDENTITY } from "../jvm/VineflowerProviderIdentity.js";
 import { JEB_PROVIDER_IDENTITY } from "../jeb/JebProviderIdentity.js";
+import { ZWORD, ZWORD_OPERATIONS } from "../zword/ZwordProviderMetadata.js";
 import {
   KUNA_OPERATIONS,
   KUNA_PROVIDER_IDENTITY,
@@ -430,6 +431,7 @@ export const CAPABILITY_DECLARATIONS = {
     KERNEL_MODULE_PROVIDER,
     "inspect_kernel_module",
   ),
+  zword: { providers: [providerBinding(ZWORD, ZWORD_OPERATIONS)] },
   kuna: {
     providers: [providerBinding(KUNA_PROVIDER_IDENTITY, KUNA_OPERATIONS)],
   },

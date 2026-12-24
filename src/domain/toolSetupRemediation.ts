@@ -40,6 +40,8 @@ export const EXTERNAL_TOOL_ABOUT = {
     "Wakaru is an open-source tool that unminifies and unbundles JavaScript; setting it up installs Wakaru.",
   xprop:
     "xprop is a small X11 tool, in the x11-utils package, that reads window details; setting it up installs a system package with sudo.",
+  zword:
+    "Zword turns compiled programs into readable code. It runs locally and requires a separate download.",
   yara: "YARA is an open-source tool that scans files for patterns described in rules; setting it up installs YARA-X or YARA.",
 } as const;
 

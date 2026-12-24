@@ -65,6 +65,7 @@ export const UNIT_LAYERS = Object.freeze(
       "jeb",
       "jvm",
       "kuna",
+      "zword",
       "model",
       "native",
       "nuget",
@@ -336,6 +337,11 @@ export const ENTRY_FILES = Object.freeze(
       ],
       jvm: ["VineflowerProvider.ts", "VineflowerProviderIdentity.ts"],
       jeb: ["JebMcpConnection.ts", "JebProvider.ts", "JebProviderIdentity.ts"],
+      zword: [
+        "ZwordInstallation.ts",
+        "ZwordProvider.ts",
+        "ZwordProviderMetadata.ts",
+      ],
       kuna: ["KunaDoctor.ts", "KunaProvider.ts", "KunaProviderMetadata.ts"],
       model: ["ModelArtifactProvider.ts", "ModelArtifactProviderIdentity.ts"],
       native: [

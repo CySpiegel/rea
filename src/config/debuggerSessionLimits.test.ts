@@ -7,7 +7,7 @@ import { ConfigurationError } from "../domain/configurationErrors.js";
 import { projectAnalysisError } from "../domain/analysisErrorProjection.js";
 import {
   DEFAULT_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
-  MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
+  MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES,
   MAXIMUM_DEBUGGER_MAX_PENDING_COMMANDS,
   MAXIMUM_DEBUGGER_MAX_SESSIONS,
   MINIMUM_DEBUGGER_COMMAND_DEADLINE_MS,
@@ -59,7 +59,7 @@ it("uses the shared defaults when the settings are unset", () => {
     value: 16 * 1024 * 1024,
     source: "default",
     minimum: MINIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
-    maximum: MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
+    maximum: MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES,
     unit: "bytes",
   });
 });
@@ -117,9 +117,9 @@ it.each([
   ],
   [
     DEBUGGER_MAX_COMMAND_OUTPUT_BYTES_SETTING,
-    String(MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES + 1),
+    String(MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES + 1),
     MINIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
-    MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
+    MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES,
     16 * 1024 * 1024,
     "bytes",
   ],
@@ -191,11 +191,11 @@ it("keeps the command-output maximum inside one Evidence hash string", () => {
   const expansion = escaped.length - 2;
   const nodeMaxStringLength = 536_870_888;
   const envelope = 1024 * 1024;
-  expect(MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES).toBeGreaterThanOrEqual(
+  expect(MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES).toBeGreaterThanOrEqual(
     DEFAULT_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES,
   );
   expect(
-    MAXIMUM_DEBUGGER_MAX_COMMAND_OUTPUT_BYTES * expansion + envelope,
+    MAXIMUM_CAPTURED_COMMAND_OUTPUT_BYTES * expansion + envelope,
   ).toBeLessThanOrEqual(nodeMaxStringLength);
 });
 

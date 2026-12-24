@@ -30,6 +30,8 @@ export interface AnalysisSettingValues {
   readonly "debugger.max_command_output_bytes": number;
   readonly "hopper.caller_scan_budget_ms": number;
   readonly "jeb.mcp_timeout_ms": number;
+  readonly "zword.operation_timeout_ms": number;
+  readonly "zword.max_output_bytes": number;
   readonly "kuna.project_timeout_ms": number;
   readonly "kuna.function_timeout_ms": number;
   readonly "pwntools.max_input_bytes": number;

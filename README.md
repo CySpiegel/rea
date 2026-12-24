@@ -146,7 +146,11 @@ memory, with Frida, or with GDB or Rizin on Linux.
 <a id="choosing-a-deep-analysis-provider"></a>
 
 For native decompilation, choose a provider that supports your target format
-and host OS. See [choosing a deep analysis provider](docs/reference/supported-targets.md#choosing-a-deep-analysis-provider).
+and host OS. This fork also supports Zword 0.2.4 for x86-64 and Arm64 ELF,
+PE and thin Mach-O files. To use it, build this checkout and choose
+`--provider zword` or `"provider_id": "zword"` in MCP. You can ask your agent
+to follow the Zword setup guide under
+[choosing a deep analysis provider](docs/reference/supported-targets.md#choosing-a-deep-analysis-provider).
 Already use Ghidra or IDA? See [use Ghidra or IDA with an AI agent](https://rea.tools/guides/ghidra-ida-ai-agent/).
 
 ## Also in the box
