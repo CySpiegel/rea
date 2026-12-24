@@ -46,7 +46,11 @@ In MCP, pass these arguments to `open_binary`.
 }
 ```
 
-Use `list_procedures`, then `analyze_function` with `{"procedure":"main"}` for an overview or `procedure_pseudo_code` for the code. Ask for `"detail": "complete"` when you need the full result. Use `binary_session` to check the selected provider and `close_binary` when finished.
+## Switch between Zword and Ghidra
+
+To switch, call `open_binary` again with the same path and `"provider_id": "ghidra"`. Use `"provider_id": "zword"` to switch back. You can keep the same MCP connection. The tool list stays the same. REA records which provider produced each result. Names and inferred function boundaries can differ, so check the entry address when comparing results.
+
+Use `list_procedures`, then `analyze_function` with `{"procedure":"main"}` for an overview or `procedure_pseudo_code` for the code. For tools that accept `detail`, ask for `"detail": "complete"` when you need the full result. Use `binary_session` to check the selected provider and `close_binary` when finished.
 
 To prefer Zword across sessions, set `REA_ANALYSIS_PROVIDER=zword`. Otherwise [automatic selection](../getting-started/cli.md#choose-a-provider) can use the only configured engine that supports the target. When several qualify, choose one explicitly. An error in Zword leaves that choice in place.
 
@@ -64,8 +68,18 @@ The provider imports a private copy on the first query and checks its SHA-256 di
 
 Each active operation defaults to a 60-second deadline (`zword.operation_timeout_ms`) and 64 MiB of combined command output (`zword.max_output_bytes`). Use [`inspect_analysis_settings` and `update_analysis_settings`](../reference/limits-and-recovery.md#runtime-settings-through-mcp) to check or change these for the next operation. If indexing is in progress, repeat the request in the same MCP session. For a resource limit, narrow the query or adjust the reported setting.
 
-Use [Ghidra](../getting-started/installation.md#ghidra) for Ghidra projects, database edits, type definitions, instruction searches, loader-specific memory inspection, native value tracing or other target architectures. Zword does not provide those operations through this adapter. Neither provider takes over a failed query from the other.
+## Instruction search
+
+Use `search_instructions` with `{"procedure":"main","mnemonic":"call"}` to find calls in an x86-64 function with either engine. The CLI equivalent for Zword is `node scripts/rea.mjs search-instructions /absolute/path/to/program --provider zword --procedure main --mnemonic call --json`.
+
+Zword compares the whole mnemonic and searches within individual operands. Use `mode: "regex"` for ECMAScript Unicode expressions. Procedure searches cover reachable instructions. Other searches decode executable sections linearly and can include data or miss code. Use `start` and `end` to select an inclusive range of instruction addresses. Use Ghidra for `scalar` or `scalar_mask` because Zword cannot reliably identify the operand that supplied a decoded value.
+
+Pass `next_cursor` back as `cursor` with the same query until `complete` is true, even after a page with no matches. Each page checks up to 256 instructions against the query. Use `update_analysis_settings` to lower `zword.instruction_search_max_instructions` for subsequent pages. Zword may decode more instructions to prepare a page. The cursor belongs to the original provider, file, analysis profile, query, scope and document.
+
+## Other capabilities
+
+Use [Ghidra](../getting-started/installation.md#ghidra) for Ghidra projects, database edits, type definitions, loader-specific memory inspection, native value tracing or other target architectures. Zword does not provide those operations through this adapter. Neither provider takes over a failed query from the other.
 
 ## Verification
 
-The Zword 0.2.4 Linux x64 executable was checked through the CLI on a small x86-64 ELF. MCP checks exercised each operation listed by this provider, including byte-search continuation, on x86-64 and Arm64 ELF, PE and thin Mach-O samples and a stripped x86-64 ELF. These checks used local compiled fixtures. Other host operating systems, large images and the accuracy of inferred behavior on other programs remain unverified.
+The Zword 0.2.4 Linux x64 executable was checked through the CLI on a small x86-64 ELF. MCP checks exercised the original 24 read operations, including byte-search continuation, on x86-64 and Arm64 ELF, PE and thin Mach-O samples and a stripped x86-64 ELF. A separate MCP check switched from Zword to Ghidra 12.2 and back in one connection on an x86-64 ELF, using the same arguments for all 25 shared operations including `search_instructions`. The tool list stayed identical. Instruction search continuation was also checked on an x86-64 ELF with more than 256 instructions. These checks used local compiled fixtures. Other host operating systems, large images and the accuracy of inferred behavior on other programs remain unverified.

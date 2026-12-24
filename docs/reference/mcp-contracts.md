@@ -2240,8 +2240,11 @@ lists the bound components.
 covers the target, analysis profile, query (`mnemonic`, `operand`, `scalar`,
 `scalar_mask`, `mode`, `case_sensitive`), scope (`procedure`, `start`, `end`),
 and document; `bound_to` lists `target`, `analysis_profile`, `query`, `scope`
-and `document`. Budget truncation is not an error; see
-[Ghidra instruction search](../providers/ghidra-provider.md#instruction-search).
+and `document`. After changing providers, start a new search without a cursor.
+Budget truncation is a normal continuation. Follow `next_cursor` until `complete`
+even if a page has no matches. [Ghidra](../providers/ghidra-provider.md#instruction-search)
+accepts all criteria. [Zword](../providers/zword-provider.md#instruction-search)
+accepts mnemonic and operand text queries.
 An empty query is refused as `invalid_request` before any provider call.
 
 For constructor-populated pointer or resource slots, a static zero is not proof

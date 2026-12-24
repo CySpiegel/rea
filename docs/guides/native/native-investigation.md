@@ -2217,7 +2217,9 @@ semantics. This query never executes or modifies target bytes.
 Use `search_instructions` when you know a value or an instruction idiom but not
 where the code uses it: an error code, ioctl number, port, table size or magic
 such as `0x5a827999`, or `cpuid`, `rdtsc`, `svc #0x80` or an `mrs` of
-`TPIDR_EL0`. For example, `{"scalar":"0x5a827999"}` returns each instruction
+`TPIDR_EL0`. [Zword](../../providers/zword-provider.md#instruction-search) and
+Ghidra both accept `mnemonic` and `operand`. Choose Ghidra for decoded immediate
+values. For example, `{"scalar":"0x5a827999"}` returns each instruction
 whose decoded immediate equals that value, with its address, containing
 function, mnemonic, operands and bytes. Combine criteria to narrow it:
 `{"mnemonic":"^svc$","mode":"regex","operand":"0x80"}`. The CLI equivalent is

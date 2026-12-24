@@ -1,4 +1,12 @@
 import { knownCoverageStatusSchema as coverage } from "../domain/coverage.js";
+import {
+  literalSubstringPredicate,
+  type AnalysisSearchQuery,
+} from "../domain/analysisSearch.js";
+import {
+  matchRegexValues,
+  type RegexConfigurationSnapshot,
+} from "../process/RegexMatcher.js";
 import { digestSchema } from "../domain/digests.js";
 import { join } from "node:path";
 import type { ZwordExecutable } from "./ZwordCommand.js";
@@ -53,6 +61,8 @@ export class ZwordQuery extends ZwordCommand {
       cwd: string;
     },
     readonly id: string,
+    readonly profileDigest: string,
+    private readonly regex: RegexConfigurationSnapshot,
   ) {
     super(command.executable, command.operation, command.signal, command.cwd);
   }
@@ -138,6 +148,35 @@ export class ZwordQuery extends ZwordCommand {
       )
         this.invalid("Invalid Zword continuation.");
     }
+  }
+
+  async matchingIndices(
+    query: AnalysisSearchQuery,
+    values: readonly string[],
+    whole = false,
+  ) {
+    if (query.mode === "literal") {
+      const matches = literalSubstringPredicate(
+        query.pattern,
+        query.case_sensitive,
+      );
+      const indices: number[] = [];
+      for (const [i, value] of values.entries()) {
+        if ((!whole || query.pattern.length === value.length) && matches(value))
+          indices.push(i);
+      }
+      return indices;
+    }
+    const result = await matchRegexValues({
+      operation: this.operation,
+      pattern: query.pattern,
+      caseSensitive: query.case_sensitive,
+      values,
+      signal: this.signal,
+      ...this.regex,
+    });
+    if (!result.ok) throw result.error;
+    return result.value;
   }
 
   async lookup(

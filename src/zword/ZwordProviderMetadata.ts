@@ -36,5 +36,7 @@ export const ZWORD_STRINGS =
   "Only mapped Zword strings of at least four characters are listed. Zword can truncate text at 256 bytes. Search covers returned text only.";
 export const ZWORD_INSTRUCTIONS =
   "Zword only inspects instructions reached in an indexed function. Mnemonics come from its rendered instruction. Structured operands and incoming references are unavailable. Only direct control transfers supply targets.";
+export const ZWORD_INSTRUCTION_SEARCH =
+  "Zword matches rendered mnemonics and operand text. Procedure searches use reachable disassembly. Other searches use linear decoding of executable sections, which can include data and miss code. Select Ghidra for decoded scalars.";
 export const ZWORD_BYTE_SEARCH =
   "Zword searches file-backed mapped ranges separately, without loader fixups, zero-fill or matches across ranges. Masks select whole nibbles. Pages contain at most 256 hits.";

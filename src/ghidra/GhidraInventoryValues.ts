@@ -20,6 +20,7 @@ import {
   byteSearchResultSchema,
 } from "../domain/native/bytePattern.js";
 import {
+  INSTRUCTION_SEARCH_BUDGET_SETTING,
   MAX_INSTRUCTION_SEARCH_MATCHES,
   instructionQueryFields,
   instructionSearchResultSchema,
@@ -365,6 +366,9 @@ const resultSchemas = {
     }),
   }),
   search_instructions: instructionSearchResultSchema.safeExtend({
+    budget: instructionSearchResultSchema.shape.budget.safeExtend({
+      setting: z.literal(INSTRUCTION_SEARCH_BUDGET_SETTING),
+    }),
     matches: z
       .array(
         instructionMatch.safeExtend({

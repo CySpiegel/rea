@@ -26,6 +26,7 @@ import {
   ZWORD_SETUP,
   ZWORD_REFERENCES,
   ZWORD_INSTRUCTIONS,
+  ZWORD_INSTRUCTION_SEARCH,
   ZWORD_BYTE_SEARCH,
   ZWORD_STRINGS,
   NO_VALUE_FLOW,
@@ -74,11 +75,16 @@ export class ZwordProvider implements AnalysisProviderCandidate {
         operation === "resolve_native_call_targets"
           ? [ZWORD_INSTRUCTIONS]
           : []),
+        ...(operation === "search_instructions"
+          ? [ZWORD_INSTRUCTION_SEARCH]
+          : []),
         ...(operation === "search_bytes" ? [ZWORD_BYTE_SEARCH] : []),
         ...(operation === "list_strings" || operation === "search_strings"
           ? [ZWORD_STRINGS]
           : []),
-        ...(operation === "search_procedures" || operation === "search_strings"
+        ...(operation === "search_procedures" ||
+        operation === "search_strings" ||
+        operation === "search_instructions"
           ? [
               launchRegexMatchingLimitation(
                 this.regex.deadline,

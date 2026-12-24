@@ -55,6 +55,7 @@ export const NATIVE_STATIC_READ_OPERATIONS = [
   "inspect_native_instruction",
   "resolve_native_call_targets",
   "search_bytes",
+  "search_instructions",
   "read_bytes",
   "address_to_file_offset",
 ] as const;

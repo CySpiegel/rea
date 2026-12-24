@@ -20,6 +20,8 @@ import type {
   GhidraLauncher,
 } from "../../../src/ghidra/GhidraLauncher.js";
 import { GhidraProvider } from "../../../src/ghidra/GhidraProvider.js";
+import { ZwordProvider } from "../../../src/zword/ZwordProvider.js";
+import { writeZwordCommand } from "../../fixtures/zwordCommand.js";
 import { silentLogger } from "../../../src/logger.js";
 import { createServer } from "../../../src/server/createServer.js";
 import { parseMcpToolError } from "../../fixtures/mcpToolError.js";
@@ -117,7 +119,7 @@ const installationHost: GhidraInstallationHost = {
     }),
 };
 
-const connectGhidra = async () => {
+const connectGhidra = async (withZword = false) => {
   const directory = await createTestTempDirectory("rea-ghidra-reopen-");
   const target = join(directory, "target.elf");
   const source = elf(2, 1, 62);
@@ -149,6 +151,12 @@ const connectGhidra = async () => {
     capabilities: provider.capabilities(),
     load: () => Promise.resolve(provider),
   });
+  const zword = withZword
+    ? new ZwordProvider((await writeZwordCommand(directory, source)).command, {
+        deadline: config.value.regexMatchingDeadline,
+        heapRequest: config.value.regexWorkerHeapRequest,
+      })
+    : undefined;
   const session = composeBinarySession(
     new AnalysisProviderRegistry([
       {
@@ -161,6 +169,7 @@ const connectGhidra = async () => {
         createClient: (value, profile, context) =>
           lazy.createClient(value, profile, context),
       },
+      ...(zword ? [zword] : []),
     ]),
   );
   const server = createServer(
@@ -200,6 +209,8 @@ const connectGhidra = async () => {
   }
   return {
     clients,
+    target,
+    mcp,
     launcher,
     close,
     open: () =>
@@ -211,6 +222,52 @@ const connectGhidra = async () => {
       }),
   };
 };
+
+it.skipIf(process.platform === "win32")(
+  "switches Zword and Ghidra in one MCP connection without changing tools or reusing evidence",
+  async () => {
+    const { mcp, target, close } = await connectGhidra(true);
+    try {
+      const { tools } = await mcp.listTools();
+      expect(tools.some((tool) => tool.name.includes("zword"))).toBe(false);
+      for (const provider_id of ["zword", "ghidra", "zword"]) {
+        const opened = await mcp.callTool({
+          name: "open_binary",
+          arguments: { path: target, provider_id },
+        });
+        expect(opened.isError).not.toBe(true);
+        const search = await mcp.callTool({
+          name: "search_instructions",
+          arguments: { mnemonic: ".", mode: "regex" },
+        });
+        expect(search.structuredContent).toMatchObject({
+          provider: { id: provider_id },
+          normalized_result: {
+            budget: {
+              setting: provider_id + ".instruction_search_max_instructions",
+            },
+          },
+        });
+        const procedures = await mcp.callTool({
+          name: "list_procedures",
+          arguments: { detail: "complete" },
+        });
+        expect(procedures.structuredContent).toMatchObject({
+          provider: { id: provider_id },
+          analysis_profile: { provider: { id: provider_id } },
+          normalized_result: expect.arrayContaining([
+            expect.objectContaining({
+              value: provider_id === "ghidra" ? "fixture_main" : "scale_value",
+            }),
+          ]),
+        });
+        expect((await mcp.listTools()).tools).toEqual(tools);
+      }
+    } finally {
+      await close();
+    }
+  },
+);
 
 const UNCOMMITTED_SEEDS = {
   analysis_seeds: {

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_NATIVE_COMMAND_TIMEOUT_MS } from "./native/nativeDeadlines.js";
 import { NATIVE_COMMAND_OUTPUT_BUDGET_BYTES } from "./native/nativeCommandOutput.js";
+import { ZWORD_INSTRUCTION_PAGE_SIZE } from "./native/nativeInstructionSearch.js";
 import { NATIVE_STATIC_READ_OPERATIONS } from "./native/nativeOperations.js";
 import type {
   AnalysisControlLimit,
@@ -407,7 +408,7 @@ export const ANALYSIS_SETTINGS = {
     maximum: MAX_NODE_TIMER_DELAY_MS,
     provider: "regex",
     relatedProviders: ["ida", "hopper", "kuna", "zword"],
-    operations: ["search_strings", "search_procedures"],
+    operations: ["search_strings", "search_procedures", "search_instructions"],
   },
   "regex.worker_heap_request_mib": {
     updateMode: "runtime",
@@ -419,7 +420,7 @@ export const ANALYSIS_SETTINGS = {
     appliesAt: "next_worker",
     provider: "regex",
     relatedProviders: ["ida", "hopper", "kuna", "zword"],
-    operations: ["search_strings", "search_procedures"],
+    operations: ["search_strings", "search_procedures", "search_instructions"],
   },
   "capture.decoder_old_generation_mib": {
     updateMode: "runtime",
@@ -627,6 +628,16 @@ export const ANALYSIS_SETTINGS = {
       "list_jeb_units",
       "decompile_jeb_item",
     ],
+  },
+  "zword.instruction_search_max_instructions": {
+    updateMode: "runtime",
+    provider: "zword",
+    defaultValue: ZWORD_INSTRUCTION_PAGE_SIZE,
+    minimum: 1,
+    maximum: ZWORD_INSTRUCTION_PAGE_SIZE,
+    unit: "count",
+    appliesAt: "next_operation",
+    operations: ["search_instructions"],
   },
   "zword.operation_timeout_ms": {
     updateMode: "runtime",

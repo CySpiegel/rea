@@ -32,10 +32,32 @@ const flowKind = (flow: string): Observation["flow"]["kind"] => {
       return "unavailable";
   }
 };
-const mnemonic = (text: string) =>
-  /^(?:(?:lock|rep|repe|repne|xacquire|xrelease|bnd|notrack)\s+)*(\S+)/u.exec(
-    text,
-  )?.[1];
+export const instructionText = (q: ZwordQuery, text: string) => {
+  const found =
+    /^(?:(?:lock|rep|repe|repne|xacquire|xrelease|bnd|notrack)\s+)*(\S+)(?:\s+(.*))?$/u.exec(
+      text.trim(),
+    );
+  if (!found) return q.invalid("Zword returned an unreadable instruction.");
+  const argumentsText = found[2] ?? "";
+  const operands: string[] = [];
+  const closing: string[] = [];
+  let start = 0;
+  for (let i = 0; i < argumentsText.length; i++) {
+    const c = argumentsText[i];
+    if (c === "[" || c === "{" || c === "(")
+      closing.push(c === "[" ? "]" : c === "{" ? "}" : ")");
+    else if (c === "]" || c === "}" || c === ")") {
+      if (closing.pop() !== c)
+        q.invalid("Zword returned unbalanced operand text.");
+    } else if (c === "," && !closing.length) {
+      operands.push(argumentsText.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  if (closing.length) q.invalid("Zword returned unbalanced operand text.");
+  if (argumentsText) operands.push(argumentsText.slice(start).trim());
+  return { mnemonic: found[1]!, operands };
+};
 
 const directReference = async (q: ZwordQuery, i: Instruction) => {
   const call = i.flow === "call";
@@ -118,7 +140,7 @@ const observe = async (
   const entry = found.function?.address;
   const { exact, containing } = await locate(q, entry, address);
   const i = exact ?? containing;
-  const name = i && mnemonic(i.text);
+  const name = i && instructionText(q, i.text).mnemonic;
   if (i) q.facts["instruction"] = i;
   const refs = exact ? await directReference(q, exact) : [];
   return {

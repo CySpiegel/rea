@@ -19,6 +19,41 @@ import {
   type ZwordQuery,
 } from "./ZwordQuery.js";
 
+export const searchPageFields = {
+  status: z.literal("complete"),
+  next_cursor: z.string().min(1).nullable(),
+  total: count,
+  skipped: count.default(0),
+  returned: count,
+};
+
+export const validateSearchPage = (
+  q: ZwordQuery,
+  {
+    hits,
+    returned,
+    total,
+    skipped,
+    next_cursor,
+  }: {
+    hits: readonly unknown[];
+    returned: number;
+    total: number;
+    skipped: number;
+    next_cursor: string | null;
+  },
+  cursor: string | undefined,
+) => {
+  if (
+    hits.length !== returned ||
+    skipped + returned > total ||
+    (next_cursor === null) !== (skipped + returned === total) ||
+    (next_cursor !== null && (!returned || next_cursor === cursor)) ||
+    (cursor === undefined && skipped !== 0)
+  )
+    q.invalid("Zword search coverage and continuation disagree.");
+};
+
 const searchInput = z
   .object({
     ...bytePatternFields,
@@ -138,13 +173,9 @@ export const searchBytes = async (q: ZwordQuery, parameters: unknown) => {
     z.object({
       ...q.header,
       tool: z.literal("search_bytes"),
-      status: z.literal("complete"),
+      ...searchPageFields,
       query: z.object({ pattern: z.literal(pattern) }),
       hits: z.array(hit).max(limit),
-      next_cursor: z.string().min(1).nullable(),
-      total: count,
-      skipped: count.default(0),
-      returned: count,
       functions: z.looseObject({ state: z.string() }),
       work: z.looseObject({ stopped: z.null(), bytes_scanned: count }),
       scope: z.object({
@@ -160,21 +191,15 @@ export const searchBytes = async (q: ZwordQuery, parameters: unknown) => {
       }),
     }),
   );
-  const { hits, scope, returned, total, skipped, next_cursor } = page;
+  validateSearchPage(q, page, input.cursor);
+  const { hits, scope, next_cursor } = page;
   const ranges = scope.ranges.listed;
   if (ranges.length !== scope.ranges.count)
     throw unsupported(
       "Zword omitted some mapped ranges. REA needs all ranges to report byte coverage.",
     );
-  if (
-    hits.length !== returned ||
-    skipped + returned > total ||
-    (next_cursor === null) !== (skipped + returned === total) ||
-    (next_cursor !== null && (!returned || next_cursor === input.cursor)) ||
-    (input.cursor === undefined &&
-      (skipped !== 0 || page.work.bytes_scanned !== scope.bytes))
-  )
-    q.invalid("Zword byte coverage and continuation disagree.");
+  if (input.cursor === undefined && page.work.bytes_scanned !== scope.bytes)
+    q.invalid("Zword byte coverage and mapped scope disagree.");
   q.facts["byte_search"] = page;
   q.limitations.add(ZWORD_BYTE_SEARCH);
   q.limitations.add(

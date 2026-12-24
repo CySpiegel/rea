@@ -1,17 +1,10 @@
 import { z } from "zod";
 import { knownCoverageStatusSchema as coverage } from "../domain/coverage.js";
-import {
-  analysisSearchPredicate,
-  analysisSearchQuerySchema,
-} from "../domain/analysisSearch.js";
+import { analysisSearchQuerySchema } from "../domain/analysisSearch.js";
 import { AnalysisInputError } from "../domain/analysisErrorCore.js";
 import { digestSchema } from "../domain/digests.js";
 import type { JsonValue } from "../domain/jsonValue.js";
 import { MAX_READ_BYTES_LENGTH } from "../domain/native/nativeByteRead.js";
-import {
-  matchRegexValues,
-  type RegexConfigurationSnapshot,
-} from "../process/RegexMatcher.js";
 import { ZWORD_STRINGS } from "./ZwordProviderMetadata.js";
 import {
   coordinate,
@@ -169,10 +162,7 @@ export class ZwordInventory {
   #procedures?: Awaited<ReturnType<typeof procedures>>;
   #strings?: Awaited<ReturnType<typeof strings>>;
   #segments?: Awaited<ReturnType<typeof segments>>;
-  constructor(
-    readonly format: string,
-    private readonly regex: RegexConfigurationSnapshot,
-  ) {}
+  constructor(readonly format: string) {}
   async entries(
     q: ZwordQuery,
     parameters: Readonly<Record<string, JsonValue>>,
@@ -226,21 +216,11 @@ export class ZwordInventory {
     const parsed = analysisSearchQuerySchema.safeParse(parameters);
     if (!parsed.success)
       throw new AnalysisInputError(q.operation, { cause: parsed.error });
-    const query = parsed.data;
-    if (query.mode === "literal") {
-      const matches = analysisSearchPredicate(query);
-      return entries.filter((e) => matches(e.value));
-    }
-    const result = await matchRegexValues({
-      operation: q.operation,
-      pattern: query.pattern,
-      caseSensitive: query.case_sensitive,
-      values: entries.map((e) => e.value),
-      signal: q.signal,
-      ...this.regex,
-    });
-    if (!result.ok) throw result.error;
-    return result.value.map((i) => entries[i]!);
+    const indices = await q.matchingIndices(
+      parsed.data,
+      entries.map((e) => e.value),
+    );
+    return indices.map((i) => entries[i]!);
   }
   async names(q: ZwordQuery, functions: Entry[]) {
     const values = functions.slice();

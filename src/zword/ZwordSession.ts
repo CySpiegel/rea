@@ -42,6 +42,7 @@ import {
 } from "./ZwordProviderMetadata.js";
 import { ZwordQuery, count, toIdentity } from "./ZwordQuery.js";
 import { inspectInstruction } from "./ZwordInstruction.js";
+import { searchInstructions } from "./ZwordInstructionSearch.js";
 import { searchBytes } from "./ZwordSearch.js";
 import { ZwordInventory, readMappedBytes } from "./ZwordInventory.js";
 import {
@@ -75,9 +76,9 @@ export class ZwordSession implements AnalysisClient {
     private readonly target: BinaryTarget,
     private readonly profile: AnalysisProfileCommitment,
     private readonly executable: ZwordExecutable,
-    regex: RegexConfigurationSnapshot,
+    private readonly regex: RegexConfigurationSnapshot,
   ) {
-    this.#inventory = new ZwordInventory(target.format, regex);
+    this.#inventory = new ZwordInventory(target.format);
   }
   async #acquire(command: ZwordQuery) {
     const imported = await command.json(
@@ -174,6 +175,8 @@ export class ZwordSession implements AnalysisClient {
             cwd: this.#root.path,
           },
           this.target.sha256,
+          this.profile.digest,
+          this.regex,
         );
         if (this.#imported) await query.verify();
         else await this.#acquire(query);
@@ -223,6 +226,8 @@ export class ZwordSession implements AnalysisClient {
         return result(await this.#inventory.entries(q, p));
       case "list_segments":
         return result(await this.#inventory.regions(q));
+      case "search_instructions":
+        return result(await searchInstructions(q, p));
       case "search_bytes":
         return result(await searchBytes(q, p));
       case "inspect_native_instruction":
